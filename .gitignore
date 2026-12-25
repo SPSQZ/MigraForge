@@ -1,0 +1,22 @@
+# Local environments, secrets and generated data
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.cache/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.db
+*.sqlite*
+*.log
+node_modules/
+dist/
+target/
+.DS_Store
+Thumbs.db

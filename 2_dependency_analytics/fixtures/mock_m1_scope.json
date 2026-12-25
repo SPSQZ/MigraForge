@@ -1,0 +1,18 @@
+{
+  "project_name": "demo_data_service",
+  "source_language": "python",
+  "target_languages": ["rust", "go"],
+  "extracted_dependencies": ["pandas", "numpy", "requests", "pillow"],
+  "affected_components": ["api/reports.py", "tests/test_transactions.py"],
+  "blast_radius_risk": "medium",
+  "files": [
+    {
+      "path": "data_processing/transactions.py",
+      "file_ref": "sample_data_pipeline.py"
+    },
+    {
+      "path": "media/thumbnails.py",
+      "file_ref": "sample_http_client.py"
+    }
+  ]
+}

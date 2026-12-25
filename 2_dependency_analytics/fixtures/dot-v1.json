@@ -1,0 +1,13 @@
+{
+  "suite_id": "dot-v1",
+  "operation": "numpy.dot",
+  "inputs": "two one-dimensional vectors of finite float64 values",
+  "relative_tolerance": 1e-9,
+  "absolute_tolerance": 1e-12,
+  "cases": [
+    {"id": "weighted", "x": [1, 2], "w": [3, 4], "expected": 11},
+    {"id": "cancel", "x": [-1, 2], "w": [2, 1], "expected": 0},
+    {"id": "empty", "x": [], "w": [], "expected": 0},
+    {"id": "unequal_lengths", "x": [1], "w": [1, 2], "expected_error": "length_mismatch"}
+  ]
+}

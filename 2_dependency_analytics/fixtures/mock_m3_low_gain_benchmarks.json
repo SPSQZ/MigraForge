@@ -1,0 +1,56 @@
+{
+  "project_name": "simple_io_script",
+  "baseline_language": "python",
+  "note": "SYNTHETIC FIXTURE demonstrating when retaining Python is the right recommendation.",
+  "benchmarks": [
+    {
+      "target_language": "python",
+      "execution_time_ms": 100.0,
+      "peak_ram_mb": 48.0,
+      "avg_cpu_pct": 18.0,
+      "build_success": true,
+      "tests_total": 12,
+      "tests_passed": 12,
+      "dependency_coverage_pct": 100.0,
+      "dependency_count": 2,
+      "lines_of_code": 32,
+      "cyclomatic_complexity": 2.0,
+      "repair_attempts": 0,
+      "data_origin": "synthetic_fixture"
+    },
+    {
+      "target_language": "rust",
+      "execution_time_ms": 92.0,
+      "peak_ram_mb": 42.0,
+      "avg_cpu_pct": 16.0,
+      "build_success": true,
+      "tests_total": 12,
+      "tests_passed": 12,
+      "dependency_coverage_pct": 65.0,
+      "dependency_count": 3,
+      "lines_of_code": 88,
+      "cyclomatic_complexity": 3.4,
+      "repair_attempts": 2,
+      "migration_effort": "high",
+      "integration_risk": "high",
+      "data_origin": "synthetic_fixture"
+    },
+    {
+      "target_language": "go",
+      "execution_time_ms": 95.0,
+      "peak_ram_mb": 45.0,
+      "avg_cpu_pct": 17.0,
+      "build_success": true,
+      "tests_total": 12,
+      "tests_passed": 12,
+      "dependency_coverage_pct": 70.0,
+      "dependency_count": 2,
+      "lines_of_code": 70,
+      "cyclomatic_complexity": 2.9,
+      "repair_attempts": 1,
+      "migration_effort": "medium",
+      "integration_risk": "medium",
+      "data_origin": "synthetic_fixture"
+    }
+  ]
+}
