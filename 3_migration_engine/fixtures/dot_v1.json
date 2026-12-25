@@ -1,0 +1,16 @@
+{
+  "suite_id": "dot-v1",
+  "workload_id": "vectors-v1",
+  "source": "synthetic",
+  "expected_tests": 4,
+  "tolerance": 1e-6,
+  "error_mapping": {
+    "length_mismatch": "Python raises ValueError('length_mismatch: ...'); Rust and Go emit JSON {\"error\": \"length_mismatch: ...\"} after an explicit length guard, before ndarray.dot or gonum/floats.Dot can panic"
+  },
+  "cases": [
+    {"case_id": "basic", "inputs": {"x": [1, 2], "w": [3, 4]}, "expected": 11.0},
+    {"case_id": "cancellation", "inputs": {"x": [-1, 2], "w": [2, 1]}, "expected": 0.0},
+    {"case_id": "empty", "inputs": {"x": [], "w": []}, "expected": 0.0},
+    {"case_id": "unequal_lengths", "inputs": {"x": [1], "w": [1, 2]}, "expected": {"error": "length_mismatch"}}
+  ]
+}
