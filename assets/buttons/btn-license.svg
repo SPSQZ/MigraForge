@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="48" viewBox="0 0 144 48" role="img" aria-label="MIT License">
+  <defs>
+    <linearGradient id="top" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#475569"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="lip" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#020617"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.03"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.4"/>
+    </filter>
+  </defs>
+  <g filter="url(#shadow)">
+    <rect x="4" y="8" width="136" height="34" rx="17" fill="url(#lip)"/>
+    <rect x="4" y="2" width="136" height="34" rx="17" fill="url(#top)" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1"/>
+    <rect x="10" y="4" width="124" height="14" rx="7" fill="url(#gloss)"/>
+    <path d="M29 12.5 L35.5 14.5 V19.5 C35.5 23 32.8 25.2 29 26.5 C25.2 25.2 22.5 23 22.5 19.5 V14.5 Z" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round"/>
+    <text x="82" y="24" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#ffffff" letter-spacing="0.2">MIT License</text>
+  </g>
+</svg>
