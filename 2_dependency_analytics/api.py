@@ -33,17 +33,21 @@ from handoff import (
     fetch_run,
     lookup_mapping,
 )
+from intelligence import build_intelligence_report, determine_verification_mode, recommend_targets
+from pydantic import BaseModel, Field
 from schemas import (
     BaselineAnalysisRequest,
     BaselineReport,
     ComparisonReport,
     ComparisonRequest,
+    CostAssumptions,
     DependencyConfigArtifact,
     DependencyConfigRequest,
     DependencyMapping,
     DependencyRankRequest,
     DependencySearchRequest,
     MigrationROIReport,
+    PriorityPreset,
     ROIAnalysisRequest,
     ROIPriorities,
     UsageAnalysisReport,
@@ -239,10 +243,58 @@ def compute_roi(req: ROIAnalysisRequest) -> RunAdvice | MigrationROIReport:
     )
 
 
+class IntelligenceTargetsRequest(BaseModel):
+    primary_language: str = "Unknown"
+    frameworks: list[str] = Field(default_factory=list)
+    role: str = "library_or_cli"
+    platform_flags: list[str] = Field(default_factory=list)
+    selected_paths: list[str] = Field(default_factory=list)
+
+
+class IntelligenceAnalyzeRequest(BaseModel):
+    analysis: dict
+    selected_paths: list[str] = Field(default_factory=list)
+    target: str
+    priority_preset: PriorityPreset = "balanced"
+    cost_assumptions: CostAssumptions | None = None
+
+
+@router.post("/intelligence/targets")
+def get_smart_targets(req: IntelligenceTargetsRequest) -> dict:
+    """Return same-family ranked target recommendations and verification strategy."""
+    recs = recommend_targets(req.primary_language, req.frameworks, req.role, req.platform_flags)
+    top_target = recs[0]["id"] if recs else "Rust"
+    v_mode, v_note = determine_verification_mode(
+        req.primary_language, req.selected_paths, top_target, req.platform_flags
+    )
+    return {
+        "primary_language": req.primary_language,
+        "frameworks": req.frameworks,
+        "role": req.role,
+        "recommendations": recs,
+        "verification_mode": v_mode,
+        "verification_note": v_note,
+    }
+
+
+@router.post("/intelligence/analyze")
+def analyze_migration_intelligence(req: IntelligenceAnalyzeRequest) -> dict:
+    """Generate full Migration Intelligence report (compatibility, phased plan, tests, ROI)."""
+    if not req.target.strip():
+        raise HTTPException(status_code=400, detail="Choose or enter a target language/framework.")
+    return build_intelligence_report(
+        req.analysis,
+        req.selected_paths,
+        req.target.strip(),
+        priority_preset=req.priority_preset,
+        cost_assumptions=req.cost_assumptions,
+    )
+
+
 app = FastAPI(
     title="MigraForge — Dependency Intelligence & Analytics API",
-    version="0.1.0",
-    description="Member 2 backend module: dependency replacement, multi-target comparison, and ROI analysis.",
+    version="0.2.0",
+    description="Member 2 backend module: dependency replacement, multi-language migration intelligence, comparison, and ROI.",
 )
 app.add_middleware(
     CORSMiddleware,
@@ -252,3 +304,4 @@ app.add_middleware(
     allow_headers=["*"],
 )
 app.include_router(router)
+

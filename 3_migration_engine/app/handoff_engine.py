@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import threading
 import uuid
 import zipfile
@@ -34,11 +35,21 @@ _VERSIONS = {
 }
 
 
+_SECRET_RE = re.compile(
+    r"(?i)("
+    r"\b(?:api[_-]?key|secret|token|password|credential)s?\s*[:=]\s*['\"]?\S+"
+    r"|bearer\s+[A-Za-z0-9._\-]{8,}"
+    r"|\bsk-[A-Za-z0-9_\-]{12,}"
+    r"|\bgh[pousr]_[A-Za-z0-9]{16,}"
+    r"|\bAKIA[0-9A-Z]{16}"
+    r")"
+)
+
+
 def _safe_message(message: str) -> str:
     cleaned = message.replace(str(Path.home()), "~")
-    for key in ("KEY", "SECRET", "TOKEN", "PASSWORD", "CREDENTIAL"):
-        if key in message.upper():
-            return "[redacted: credential-like content omitted]"
+    if _SECRET_RE.search(cleaned):
+        return "[redacted: credential-like content omitted]"
     return cleaned[:600]
 
 
@@ -163,7 +174,7 @@ class HandoffEngine:
                     experiment_id=f"{run_id}-{target}-a{attempts}",
                     keep_workspace=export_root / f"{target}-a{attempts}",
                 )
-                detail["build_time_ms"][target] = 0.0
+                detail["build_time_ms"][target] = round(outcome.build_time_ms, 2)
 
                 while not outcome.build_ok or outcome.failed_cases:
                     if attempts >= request.repair_budget or (target == "python" and attempts >= 1):
@@ -188,6 +199,9 @@ class HandoffEngine:
                         settings=self.settings,
                         experiment_id=f"{run_id}-{target}-a{attempts}",
                         keep_workspace=export_root / f"{target}-a{attempts}",
+                    )
+                    detail["build_time_ms"][target] = round(
+                        detail["build_time_ms"][target] + outcome.build_time_ms, 2
                     )
                 detail["repair_attempts"][target] = attempts
                 passed = outcome.build_ok and outcome.passed == outcome.total

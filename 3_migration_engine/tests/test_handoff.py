@@ -30,9 +30,9 @@ def _settings(tmp_path: Path) -> Settings:
 
 
 def _docker_images_present() -> bool:
-    import docker
-
     try:
+        import docker
+
         client = docker.from_env()
         tags = {tag for img in client.images.list() for tag in img.tags}
         return {"migration-engine-python:latest", "migration-engine-rust:latest", "migration-engine-go:latest"} <= tags

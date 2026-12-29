@@ -1,11 +1,25 @@
 import hashlib
+import os
 import shutil
+import stat
 import subprocess
 import tempfile
 from pathlib import Path
 
 BASE_WORK_DIR = Path(tempfile.gettempdir()) / "migraforge_repos"
 BASE_WORK_DIR.mkdir(parents=True, exist_ok=True)
+
+
+def _rmtree_force(path: Path) -> None:
+    def _onexc(func, target, _exc):
+        try:
+            os.chmod(target, stat.S_IWRITE)
+            func(target)
+        except OSError:
+            pass
+
+    if path.exists():
+        shutil.rmtree(path, onexc=_onexc)
 
 
 def get_repo_id(source: str) -> str:
@@ -21,8 +35,7 @@ def import_repository(source: str) -> tuple[str, Path]:
 
     if source.startswith("http://") or source.startswith("https://"):
         dest = BASE_WORK_DIR / repo_id
-        if dest.exists():
-            shutil.rmtree(dest)
+        _rmtree_force(dest)
         result = subprocess.run(
             ["git", "clone", "--depth", "1", source, str(dest)],
             capture_output=True,

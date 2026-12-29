@@ -204,7 +204,7 @@ SEED_CATALOG: dict[str, dict[TargetLanguage, list[dict]]] = {
             {
                 "name": "gonum",
                 "module_path": "gonum.org/v1/gonum",
-                "version": "v0.15.1",
+                "version": "v0.15.0",
                 "description": "Set of numeric libraries for Go (matrices, statistics, linear algebra, optimization).",
                 "license": "BSD-3-Clause",
                 "repository_url": "https://github.com/gonum/gonum",

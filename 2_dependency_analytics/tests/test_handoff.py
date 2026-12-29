@@ -42,7 +42,7 @@ def services(monkeypatch):
             return httpx.Response(200, json=examples["scope_response"])
         if str(request.url) == "http://m3/experiments/fixture-01":
             return httpx.Response(200, json=run)
-        if str(request.url) == "http://m3/sandbox/compatibility-test":
+        if str(request.url) == "http://m3/runner/compatibility":
             body = json.loads(request.content)
             assert body["suite_id"] == "dot-v1"
             if body["target"] == "go":

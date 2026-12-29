@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import os
 import shutil
+import stat
 import subprocess
 from pathlib import Path
 
@@ -32,6 +33,18 @@ def tree_digest(root: Path) -> dict[str, str]:
             continue
         digest[str(p.relative_to(root))] = hashlib.sha256(p.read_bytes()).hexdigest()
     return digest
+
+
+def _rmtree_force(path: Path) -> None:
+    def _onexc(func, target, _exc):
+        try:
+            os.chmod(target, stat.S_IWRITE)
+            func(target)
+        except OSError:
+            pass
+
+    if path.exists():
+        shutil.rmtree(path, onexc=_onexc)
 
 
 class WorkspaceManager:
@@ -69,7 +82,8 @@ class WorkspaceManager:
             dest,
             ignore=shutil.ignore_patterns(".git", "__pycache__", "*.pyc", ".pytest_cache", "node_modules", "venv", ".venv"),
         )
-        subprocess.run(["chmod", "-R", "a+rwX", str(dest)], check=False, capture_output=True)
+        if os.name != "nt":
+            subprocess.run(["chmod", "-R", "a+rwX", str(dest)], check=False, capture_output=True)
         _run_git(["init", "-q"], dest)
         _run_git(["config", "user.email", "migration-engine@local"], dest)
         _run_git(["config", "user.name", "Migration Engine"], dest)
@@ -86,10 +100,8 @@ class WorkspaceManager:
 
     def cleanup(self, experiment_id: str) -> None:
         path = self.base_dir / self._safe_id(experiment_id)
-        if path.exists():
-            shutil.rmtree(path, ignore_errors=True)
+        _rmtree_force(path)
 
     def cleanup_target(self, experiment_id: str, target: str) -> None:
         path = self.base_dir / self._safe_id(experiment_id) / self._safe_id(target)
-        if path.exists():
-            shutil.rmtree(path, ignore_errors=True)
+        _rmtree_force(path)

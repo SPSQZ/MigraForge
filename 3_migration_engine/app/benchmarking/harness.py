@@ -1,11 +1,15 @@
 from __future__ import annotations
 
 import json
-import resource
 import subprocess
 import time
 from dataclasses import dataclass
 from pathlib import Path
+
+try:
+    import resource  # type: ignore[import-not-found]
+except ImportError:  # Windows does not ship POSIX resource module.
+    resource = None
 
 
 @dataclass
@@ -32,14 +36,20 @@ def run_workload(
             subprocess.run([str(bin_path)], input=payload, capture_output=True, text=True, timeout=timeout_s)
 
     t0 = time.perf_counter()
-    c0 = resource.getrusage(resource.RUSAGE_CHILDREN)
+    c0 = resource.getrusage(resource.RUSAGE_CHILDREN) if resource is not None else None
     for _ in range(iterations):
         for payload in payloads:
             subprocess.run([str(bin_path)], input=payload, capture_output=True, text=True, timeout=timeout_s)
     wall_ms = (time.perf_counter() - t0) * 1000.0
-    c1 = resource.getrusage(resource.RUSAGE_CHILDREN)
-    cpu_ms = ((c1.ru_utime - c0.ru_utime) + (c1.ru_stime - c0.ru_stime)) * 1000.0
-    peak_mb = c1.ru_maxrss / 1024.0
+    if resource is not None and c0 is not None:
+        c1 = resource.getrusage(resource.RUSAGE_CHILDREN)
+        cpu_ms = ((c1.ru_utime - c0.ru_utime) + (c1.ru_stime - c0.ru_stime)) * 1000.0
+        peak_mb = c1.ru_maxrss / 1024.0
+        notes = "per-invocation averages; peak_memory_mb uses cumulative child ru_maxrss approximation"
+    else:
+        cpu_ms = 0.0
+        peak_mb = 0.0
+        notes = "per-invocation wall time only; POSIX resource module unavailable on this OS"
 
     s0 = time.perf_counter()
     subprocess.run([str(bin_path)], input="", capture_output=True, text=True, timeout=timeout_s)
@@ -52,5 +62,5 @@ def run_workload(
         startup_time_ms=round(startup_ms, 4),
         iterations=iterations,
         warmup_iterations=warmup_iterations,
-        notes="per-invocation averages; peak_memory_mb uses cumulative child ru_maxrss approximation",
+        notes=notes,
     )

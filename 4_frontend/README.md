@@ -1,31 +1,38 @@
 # Frontend & Product Integration
 
 **Owner:** Member 4  
-**Core Areas:** UI/UX, Visualization, API Integration & Demo
+**Style:** Refractive Liquid Glass with fluid Light / Dark theme switching (white, black, red, orange, blue + teal-green active accent).
 
-This module provides the standalone web interface for importing repositories, configuring migration experiments, inspecting blast radius and diffs, and viewing comparison and ROI reports.
+Standalone React + TypeScript + Vite + Tailwind CSS web app connected to **M1 (`8001`)**, **M2 (`8002`)**, and **M3 (`8003`)**.
 
-## Responsibilities
+## Run locally
 
-- Repository import forms (GitHub URL / local upload)
-- Interactive file explorer and migration scope / target-language selector
-- Dependency graph and blast radius viewer
-- Dependency replacement dashboard (candidates and compatibility)
-- Experiment controls with live SSE progress updates and build/test log console
-- Original vs. migrated code diff viewer
-- Multi-target comparison charts and ROI recommendation dashboard
-- Export interface for migrated code, reports, and Git patches
-- Integration with the three backend modules and end-to-end demo flow
+```powershell
+cd 4_frontend
+npm install
+npm run dev
+```
 
-## Inputs & Outputs
+Open `http://127.0.0.1:5173`. Or launch all 3 backends + frontend together from the repo root:
 
-- **Input:** REST APIs, SSE streams, and structured JSON results from Members 1–3
-- **Output:** Web application and demo-ready user workflow
+```powershell
+.\start_all.ps1 -WithFrontend
+```
 
-## Suggested Stack
+## Optional environment variables
 
-React, TypeScript, Vite, Tailwind CSS, React Flow, Monaco Editor, Recharts, SSE
+Copy `.env.example` to `.env` to override backend URLs:
 
----
+```env
+VITE_M1_URL=http://127.0.0.1:8001
+VITE_M2_URL=http://127.0.0.1:8002
+VITE_M3_URL=http://127.0.0.1:8003
+```
 
-Feel free to structure the internals of this folder however works best for you.
+## Workflow Views
+
+1. **Import & Scope** (M1) — GitHub URL / local repo path, symbol selector, target chips, or one-click **Load Synthetic Demo**.
+2. **Blast Radius** (M1) — Interactive React Flow dependency graph and risk summary.
+3. **Dependencies** (M2) — Extracted operations, Live APIs & Sandbox Test toggles, ranked Rust/Go mappings, and `Cargo.toml` / `go.mod` viewer.
+4. **Experiments** (M3) — Parallel Python / Rust / Go status cards, live SSE stream console, past runs, and `.zip` export (plus synthetic trace replay when Docker isn't running).
+5. **Compare & ROI** (M2) — Runtime & ROI Recharts graphs, priority preset tabs, optional cost assumptions, *"Retain Python"* support, and JSON report download.

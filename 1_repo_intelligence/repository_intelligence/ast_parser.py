@@ -4,6 +4,7 @@ from pathlib import Path
 from typing import List, Set
 
 from schemas import ClassInfo, FileAnalysis, FunctionInfo
+from repository_intelligence.multi_lang import detect_platform_flags
 
 STDLIB_MODULES: Set[str] = set(getattr(sys, "stdlib_module_names", set()))
 
@@ -100,4 +101,6 @@ def parse_python_file(meta: dict) -> FileAnalysis:
         external_dependencies=sorted(external_deps),
         functions=functions,
         classes=classes,
+        platform_flags=detect_platform_flags(source, ext=".py"),
+        defined_symbols=sorted([fn.name for fn in functions] + [cls.name for cls in classes]),
     )

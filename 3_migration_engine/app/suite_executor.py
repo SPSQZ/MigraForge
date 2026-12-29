@@ -94,6 +94,7 @@ class SuiteRun:
     peak_ram_mb: float | None = None
     cpu_pct: float | None = None
     run_log: str = ""
+    build_time_ms: float = 0.0
 
 
 def _parse_result(stdout: str, suite: SuiteDefinition, warmup: int, repetitions: int) -> tuple[dict, dict, float | None, float | None]:
@@ -167,11 +168,13 @@ def execute_suite(
         write_candidate(workspace, target, package, guard_lengths=guard_lengths)
         build_cmd = _BUILD_COMMANDS[target]
         build_log = ""
+        build_time_ms = 0.0
         if build_cmd:
             build = sb.run(workspace, build_cmd, language=target, timeout_s=timeout_s, network=False)
             build_log = (build.stdout + "\n" + build.stderr).strip()
+            build_time_ms = round(build.duration_s * 1000.0, 2)
             if build.returncode != 0:
-                return SuiteRun(False, build_log, 0, len(suite.cases))
+                return SuiteRun(False, build_log, 0, len(suite.cases), build_time_ms=build_time_ms)
         script = _suite_script(suite, target, warmup, repetitions)
         (workspace / "run_suite.sh").write_text(script)
         result = sb.run(workspace, ["/bin/sh", "run_suite.sh"], language=target, timeout_s=timeout_s, network=False)
@@ -197,6 +200,7 @@ def execute_suite(
             peak_ram_mb=peak,
             cpu_pct=cpu,
             run_log=run_log,
+            build_time_ms=build_time_ms,
         )
     finally:
         if keep_workspace is None:

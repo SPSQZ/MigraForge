@@ -126,7 +126,7 @@ class DockerSandbox:
             "stdout": True,
             "stderr": True,
             "working_dir": "/workspace",
-            "user": f"{os.getuid()}:{os.getgid()}",
+            "user": f"{os.getuid()}:{os.getgid()}" if hasattr(os, "getuid") else "10001:10001",
             "read_only": False,
             "mem_limit": f"{self.settings.sandbox_memory_mb}m",
             "nano_cpus": int(self.settings.sandbox_cpus * 1_000_000_000),
@@ -198,7 +198,7 @@ class DockerSandbox:
         kwargs = self._container_kwargs(workspace, network, env)
         args = [
             "docker", "run", "--rm", "--name", name,
-            "--workdir", "/workspace", "--user", f"{os.getuid()}:{os.getgid()}",
+            "--workdir", "/workspace", "--user", f"{os.getuid()}:{os.getgid()}" if hasattr(os, "getuid") else "10001:10001",
             "--memory", f"{self.settings.sandbox_memory_mb}m",
             "--cpus", str(self.settings.sandbox_cpus),
             "--pids-limit", str(self.settings.sandbox_pids_limit),

@@ -74,18 +74,20 @@ class HttpSandboxRunner:
         self.timeout = timeout
 
     def run(self, request: CompatibilityTestRequest) -> CompatibilityTestResponse:
-        url = f"{self.base_url}/sandbox/compatibility-test"
         payload = request.model_dump()
         # dot-v1 is the team's four-case vector suite. Never use it to certify
         # mappings that also require other operations.
         dot_suite = request.source_package == "numpy" and request.required_operations == ["dot"]
         if dot_suite:
+            url = f"{self.base_url}/runner/compatibility"
             payload = {
                 "target": request.target_language,
                 "package": request.module_path or request.candidate_package,
                 "suite_id": "dot-v1",
                 "timeout_s": min(10, request.timeout_seconds),
             }
+        else:
+            url = f"{self.base_url}/sandbox/compatibility-test"
         try:
             with httpx.Client(timeout=self.timeout) as client:
                 resp = client.post(url, json=payload)
