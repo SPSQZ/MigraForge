@@ -1,0 +1,105 @@
+# MigraForge — Render Blueprint (Free Tier, all 4 services)
+# Docs: https://render.com/docs/blueprint-spec
+# Note: Render free web services sleep after 15 min idle and auto-wake on the next request.
+# Docker-in-Docker is not available on Render; M3 runs with MOCK_SANDBOX=true so code/interop/
+# patch generation, repair preview, dot-v1 suite inspection, and .zip exports all work online.
+
+services:
+  # M1 — Multi-language Repository Intelligence & Blast Radius
+  - type: web
+    name: migraforge-m1
+    runtime: python
+    plan: free
+    rootDir: 1_repo_intelligence
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn api:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+
+  # M2 — Dependency Analytics, Migration Planner, Tests & Honest ROI
+  - type: web
+    name: migraforge-m2
+    runtime: python
+    plan: free
+    rootDir: 2_dependency_analytics
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn api:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: M1_BASE_URL
+        fromService:
+          type: web
+          name: migraforge-m1
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: M3_BASE_URL
+        fromService:
+          type: web
+          name: migraforge-m3
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: M3_SANDBOX_URL
+        fromService:
+          type: web
+          name: migraforge-m3
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GITHUB_TOKEN
+        sync: false
+
+  # M3 — Migration Engine (Code/Interop/Patch Prototype, Repair Preview, Suites & .zip Exports)
+  - type: web
+    name: migraforge-m3
+    runtime: python
+    plan: free
+    rootDir: 3_migration_engine
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.handoff_main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: MOCK_SANDBOX
+        value: "true"
+      - key: SANDBOX_BACKEND
+        value: "mock"
+      - key: MOCK_LLM
+        value: "true"
+      - key: DATABASE_URL
+        value: "sqlite:///./migration_runs.db"
+      # Optional: set M2_BASE_URL in the Render dashboard after deploy (avoids Blueprint circular ref with migraforge-m2).
+      - key: M2_BASE_URL
+        sync: false
+
+  # M4 — Refractive Liquid Glass Frontend (Static Site)
+  - type: web
+    name: migraforge
+    runtime: static
+    rootDir: 4_frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: VITE_M1_URL
+        fromService:
+          type: web
+          name: migraforge-m1
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: VITE_M2_URL
+        fromService:
+          type: web
+          name: migraforge-m2
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: VITE_M3_URL
+        fromService:
+          type: web
+          name: migraforge-m3
+          envVarKey: RENDER_EXTERNAL_URL
