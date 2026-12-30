@@ -40,23 +40,24 @@ export function Header({
   onReset: () => void;
 }) {
   return (
-    <header className="sticky top-0 z-30 pt-3 pb-2 px-4 sm:px-6">
-      <div className="max-w-7xl mx-auto h-[62px] flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between px-3 rounded-lg border border-[var(--glass-edge-outer)] bg-[var(--glass-card-bg)] backdrop-blur-xl">
+    <header className="sticky top-0 z-30 pt-4 pb-3 px-4 sm:px-6">
+      <div className="max-w-7xl mx-auto flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex items-center justify-between lg:justify-start gap-4">
           <div className="flex items-center gap-3">
             <div
-              className="w-8 h-8 rounded-lg flex items-center justify-center font-extrabold text-white text-xs shrink-0"
+              className="w-10 h-10 rounded-2xl flex items-center justify-center font-extrabold text-white text-lg shrink-0"
               style={{
                 background: "linear-gradient(135deg, #d92d3a 0%, #ff6b2b 58%, #2563eb 100%)",
                 boxShadow:
                   "0 10px 22px -8px rgba(255,107,43,0.6), inset 0 2px 3px rgba(255,255,255,0.55)",
               }}
             >
-              ME
+              M
             </div>
             <div>
-              <div className="font-extrabold tracking-tight text-[13px] leading-none">Migration Experiment</div>
-              <div className="text-[8px] text-[var(--ink-muted)] mt-1">repo: same-analytics-api (Python 3.11)</div>
+              <div className="font-extrabold tracking-tight text-lg leading-none">
+                Migra<span className="text-[var(--accent-orange)]">Forge</span>
+              </div>
             </div>
           </div>
 

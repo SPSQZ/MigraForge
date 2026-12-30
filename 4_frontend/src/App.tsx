@@ -51,7 +51,7 @@ export default function App() {
     return window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light";
   });
   const [rippleKey, setRippleKey] = useState(0);
-  const [activeTab, setActiveTab] = useState<TabId>("blast");
+  const [activeTab, setActiveTab] = useState<TabId>("import");
   const [services, setServices] = useState<ServiceStatus>({ m1: false, m2: false, m3: false });
   const [provenance, setProvenance] = useState<ProvenanceMode>("offline");
   const [toasts, setToasts] = useState<ToastItem[]>([]);
