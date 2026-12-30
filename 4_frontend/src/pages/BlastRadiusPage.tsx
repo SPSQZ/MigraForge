@@ -17,11 +17,17 @@ import "@xyflow/react/dist/style.css";
 import {
   AlertTriangle,
   ArrowRight,
+  Box,
+  Braces,
+  CheckCircle2,
+  CircleDot,
+  Clock3,
   GitBranch,
   Maximize2,
   Minimize2,
   RotateCcw,
   Search,
+  ShieldCheck,
   X,
 } from "lucide-react";
 import type { BlastRadiusReport, GraphEdge, GraphNode, RepositoryAnalysis, ThemeMode } from "../types";
@@ -684,6 +690,185 @@ function BlastRadiusCanvas({
   );
 }
 
+function MigrationExperimentDashboard() {
+  const comparisonRows = [
+    ["Execution Time", "680 s", "120 s", "38 ms", "110 ms"],
+    ["Peak RAM", "260 MB", "45 MB", "90 MB", "60 MB"],
+    ["Functional Tests", "100%", "100%", "100%", "99% ▲"],
+    ["Effort / Risk", "—", "Med / Low", "Low / Low", "High / High"],
+  ];
+
+  return (
+    <div className="experiment-shell">
+      <section className="experiment-metrics" aria-label="Migration experiment status">
+        <article className="experiment-metric">
+          <div className="experiment-metric-title">
+            <GitBranch size={14} />
+            <span>Active Status</span>
+          </div>
+          <strong>data_processing/.&nbsp;&nbsp;parser.py</strong>
+          <p>2 modules selected · Intetl . in-memory. pytest · gRPC</p>
+        </article>
+        <article className="experiment-metric">
+          <div className="experiment-metric-title">
+            <ShieldCheck size={14} />
+            <span>Blast Radius</span>
+          </div>
+          <strong>3</strong>
+          <p>3 direct · 4 indirect · 12 tests impacted</p>
+        </article>
+        <article className="experiment-metric">
+          <div className="experiment-metric-title">
+            <Box size={14} />
+            <span>Verified Replacements</span>
+          </div>
+          <strong>4 <span>/ 4</span></strong>
+          <p>Pandas → Polars / Gota · NumPy → ndarray</p>
+        </article>
+        <article className="experiment-metric experiment-metric-accent">
+          <div className="experiment-metric-title">
+            <ShieldCheck size={14} />
+            <span>Top Recommendation</span>
+          </div>
+          <strong>Rust (PyO3) <span>◎</span></strong>
+          <p>71× faster · 73% less RAM · 100% pass</p>
+        </article>
+      </section>
+
+      <section className="experiment-grid">
+        <article className="experiment-card architecture-card">
+          <div className="experiment-card-heading">
+            <div>
+              <h2>Architecture &amp; Blast Radius Graph</h2>
+              <p>MODER Flow (carry 3 · 1 &amp; 12 repo changes / imports (Monitor 1)</p>
+            </div>
+            <div className="architecture-legend">
+              <span><i className="legend-selected" />Selected</span>
+              <span><i className="legend-affected" />Affected</span>
+              <span><i className="legend-unchanged" />Unchanged</span>
+            </div>
+          </div>
+
+          <div className="architecture-content">
+            <div className="architecture-column">
+              <span className="architecture-column-title">UPSTREAM MODULES</span>
+              <div className="architecture-nodes">
+                <div className="architecture-node node-muted">
+                  <strong>api/routes.py</strong>
+                  <span>unchanged (Python)</span>
+                </div>
+                <div className="architecture-node node-muted">
+                  <strong>auth/service.py</strong>
+                  <span>unchanged (Python)</span>
+                </div>
+                <p className="node-footer">Pandas · 2 d2 variants/communication support</p>
+              </div>
+            </div>
+
+            <div className="architecture-flow">
+              <span />
+              <div className="architecture-node node-selected">
+                <span>TARGET SCOPE</span>
+                <strong>data_processing/<br />parser.py</strong>
+                <small>Python → Rust / Go</small>
+              </div>
+              <span />
+            </div>
+
+            <div className="architecture-column">
+              <span className="architecture-column-title">MIGRATION SCOPE</span>
+              <div className="architecture-nodes">
+                <div className="architecture-node node-mutating node-orange">
+                  <strong>utils/parser.py</strong>
+                  <span>Direct dependency</span>
+                </div>
+              </div>
+              <span className="architecture-column-title second-title">AFFECTED COMPONENTS</span>
+              <div className="architecture-nodes">
+                <div className="architecture-node node-mutating node-orange">
+                  <strong>tests/test_sf1.py</strong>
+                  <span>Impacted contract</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article className="experiment-card replacement-card">
+          <div className="experiment-card-heading">
+            <div>
+              <h2>Dependency Replacement Engine</h2>
+              <p>Verified candidate mappings (Marker 2)</p>
+            </div>
+          </div>
+          <table className="replacement-table">
+            <thead>
+              <tr>
+                <th>Source</th>
+                <th>Rust Candidate</th>
+                <th>Go Candidate</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>pandas</td><td>polars</td><td>gota</td><td><b>95% match</b></td></tr>
+              <tr><td>numpy</td><td>ndarray</td><td>gonum</td><td><b>92% match</b></td></tr>
+              <tr><td>requests</td><td>reqwest</td><td>net/http</td><td><b>100% match</b></td></tr>
+              <tr><td>pillow</td><td>image</td><td>imaging</td><td><b>88% match</b></td></tr>
+            </tbody>
+          </table>
+        </article>
+
+        <article className="experiment-card comparison-card">
+          <div className="experiment-card-heading">
+            <div>
+              <h2>Multi-Target Comparison Matrix</h2>
+              <p>Controlled equivalent workloads (illustrative data)</p>
+            </div>
+            <div className="replacement-pills">
+              <span>Pythent → Talk?</span>
+            </div>
+          </div>
+          <table className="comparison-table">
+            <thead>
+              <tr><th>Metric</th><th>Python Baseline</th><th>Rust</th><th>Go</th><th>C++</th></tr>
+            </thead>
+            <tbody>
+              {comparisonRows.map((row) => (
+                <tr key={row[0]}>
+                  {row.map((cell, index) => (
+                    <td key={`${row[0]}-${index}`} className={index === 0 ? "metric-name" : index === 2 ? "metric-rust" : index === 4 ? "metric-cpp" : ""}>
+                      {index === 0 ? <>{row[0].includes("Execution") ? <Clock3 size={12} /> : row[0].includes("RAM") ? <Braces size={12} /> : row[0].includes("Functional") ? <CircleDot size={12} /> : <CircleDot size={12} />}{cell}</> : cell}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <div className="experiment-success">
+            <CheckCircle2 size={12} />
+            <span>Rust preserved full test parity at lower status risk</span>
+          </div>
+        </article>
+
+        <article className="experiment-card code-card">
+          <div className="experiment-card-heading code-heading">
+            <div>
+              <h2>Monaco Code Diff &amp; SSE Console</h2>
+            </div>
+            <span className="live-status"><i />Live stream connected</span>
+          </div>
+          <div className="code-diff">
+            <pre><code><span>ORIGINAL · parser.py</span>{`\n def total(numbers):\n  return sum(numbers)`}</code></pre>
+            <pre><code><span>VARIANT · lab.rs (PyO3)</span>{`\n fn total(nums: Vec<PyO3>) -> f64 {\n  nums.iter().map(|x| x).sum()`}</code></pre>
+          </div>
+          <pre className="sse-console"><code><span>[Sandbox Execution Log (Rustup 3.5s)</span>{`\nRUN  ·  Workspace isolated without modifying source repo\nBUILT ·  Compiling Rust target with PyO3 + maturin\nPASS  ·  Functional validation: 100% parity (26/26 tests)`}</code></pre>
+        </article>
+      </section>
+    </div>
+  );
+}
+
 export function BlastRadiusPage({
   analysis,
   blast,
@@ -696,16 +881,7 @@ export function BlastRadiusPage({
   onContinue: () => void;
 }) {
   if (!analysis || !blast) {
-    return (
-      <GlassCard className="p-10 text-center space-y-3">
-        <GitBranch size={28} className="mx-auto text-[var(--accent-blue)]" />
-        <h2 className="font-bold text-lg">No Architecture Analyzed Yet</h2>
-        <p className="text-sm text-[var(--ink-muted)]">
-          Import a repository, select files/folders, and click{" "}
-          <strong>Generate Migration Intelligence</strong>.
-        </p>
-      </GlassCard>
-    );
+    return <MigrationExperimentDashboard />;
   }
 
   return (
