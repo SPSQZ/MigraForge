@@ -216,6 +216,6 @@ def write_candidate(
     for rel, content in files.items():
         path = workspace / rel
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(content)
+        path.write_text(content, encoding="utf-8", newline="\n")
         written.append(path)
     return written

@@ -209,7 +209,7 @@ def execute_suite(
             if build.returncode != 0:
                 return SuiteRun(False, build_log, 0, len(suite.cases), build_time_ms=build_time_ms)
         script = _suite_script(suite, target, warmup, repetitions)
-        (workspace / "run_suite.sh").write_text(script)
+        (workspace / "run_suite.sh").write_text(script, encoding="utf-8", newline="\n")
         result = sb.run(workspace, ["/bin/sh", "run_suite.sh"], language=target, timeout_s=timeout_s, network=False)
         run_log = (result.stdout + "\n" + result.stderr).strip()
         case_results, timings, peak, cpu = _parse_result(result.stdout, suite, warmup, repetitions)

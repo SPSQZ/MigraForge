@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
 import {
@@ -43,6 +43,42 @@ interface ToastItem {
 }
 
 const NON_CODE_LANGS = new Set(["Other", "Markdown", "JSON", "YAML", "TOML", "XML", "Solution"]);
+
+class TabErrorBoundary extends Component<
+  { resetKey: string; children: ReactNode },
+  { hasError: boolean; message: string }
+> {
+  state = { hasError: false, message: "" };
+
+  static getDerivedStateFromError(error: Error) {
+    return { hasError: true, message: error?.message || "Unexpected render error" };
+  }
+
+  componentDidUpdate(prevProps: { resetKey: string }) {
+    if (prevProps.resetKey !== this.props.resetKey && this.state.hasError) {
+      this.setState({ hasError: false, message: "" });
+    }
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="glass-card p-8 text-center space-y-3">
+          <h2 className="font-bold text-lg">This tab hit an unexpected error</h2>
+          <p className="text-xs text-[var(--ink-muted)]">{this.state.message}</p>
+          <button
+            type="button"
+            className="glass-btn glass-btn-secondary"
+            onClick={() => this.setState({ hasError: false, message: "" })}
+          >
+            <span className="relative z-10">Retry Tab</span>
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 export default function App() {
   const [theme, setTheme] = useState<ThemeMode>(() => {
@@ -117,6 +153,10 @@ export default function App() {
     const status = await checkAllServices();
     setServices(status);
   }, []);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [activeTab]);
 
   useEffect(() => {
     refreshServices();
@@ -372,13 +412,12 @@ export default function App() {
       />
 
       <main className="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 pt-3 pb-14">
-        <AnimatePresence mode="wait">
+        <TabErrorBoundary resetKey={activeTab}>
           <motion.div
             key={activeTab}
-            initial={{ opacity: 0, y: 10 }}
+            initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
           >
             {activeTab === "import" ? (
               <ImportScopePage
@@ -457,7 +496,7 @@ export default function App() {
               />
             )}
           </motion.div>
-        </AnimatePresence>
+        </TabErrorBoundary>
       </main>
 
       <div className="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-2 max-w-sm">
