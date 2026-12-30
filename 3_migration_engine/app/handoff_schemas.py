@@ -9,35 +9,58 @@ from __future__ import annotations
 
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
+
+_SAFE_ID = r"^[A-Za-z0-9_-]+$"
+_SAFE_FN = r"^[A-Za-z_][A-Za-z0-9_]*$"
 
 
 class SuiteCase(BaseModel):
     """One expected input/output pair of a compatibility suite."""
 
-    case_id: str
+    case_id: str = Field(pattern=_SAFE_ID)
     inputs: dict[str, Any]
     expected: float | dict[str, str]
 
 
 class SuiteDefinition(BaseModel):
-    """A read-only suite stored outside any agent-editable workspace."""
+    """A read-only, scope-specific suite stored outside any agent-editable workspace.
 
-    suite_id: str
+    Suites describe one selected function/slice, never a whole repository. ``fn``
+    is the function the candidate driver exposes and ``arg_order`` lists which
+    ``case.inputs`` keys to pass positionally (defaults to insertion order).
+    """
+
+    suite_id: str = Field(pattern=_SAFE_ID)
     workload_id: str
+    scope_id: str | None = None
+    fn: str = Field(default="score", pattern=_SAFE_FN)
+    arg_order: list[str] | None = None
     source: Literal["synthetic", "live"] = "synthetic"
     expected_tests: int
     tolerance: float = 1e-6
     error_mapping: dict[str, str] = Field(default_factory=dict)
-    cases: list[SuiteCase]
+    cases: list[SuiteCase] = Field(..., min_length=1, max_length=64)
+
+    @field_validator("arg_order")
+    @classmethod
+    def _validate_arg_order(cls, value: list[str] | None) -> list[str] | None:
+        if value is not None and (not value or any(not k.isidentifier() for k in value)):
+            raise ValueError("arg_order must be a non-empty list of valid identifiers")
+        return value
 
 
 class RunnerRequest(BaseModel):
-    """M2 calls M3's compatibility runner with a target, package, and suite."""
+    """M2 calls M3's compatibility runner with a target, package, and suite.
+
+    Supply ``suite`` inline for an arbitrary selected scope, or ``suite_id`` to
+    use a built-in/registered suite (defaults to the ``dot-v1`` fixture).
+    """
 
     target: Literal["python", "rust", "go"]
     package: str
     suite_id: str = "dot-v1"
+    suite: SuiteDefinition | None = None
     timeout_s: int = Field(default=10, ge=1, le=120)
     guard_lengths: bool = False
 

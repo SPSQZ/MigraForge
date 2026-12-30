@@ -4,14 +4,16 @@ from __future__ import annotations
 
 import json
 import re
+import shlex
 import shutil
 import uuid
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from .candidate_generator import write_candidate
 from .config import Settings, get_settings
-from .handoff_schemas import RunnerRequest, RunnerResponse, SuiteDefinition
+from .handoff_schemas import RunnerRequest, RunnerResponse, SuiteCase, SuiteDefinition
 from .sandbox import DockerSandbox, WorkspaceManager
 
 FIXTURES_DIR = Path(__file__).resolve().parent.parent / "fixtures"
@@ -30,12 +32,40 @@ _RUN_COMMANDS: dict[str, str] = {
 }
 
 
-def load_suite(suite_id: str) -> SuiteDefinition:
-    safe = "".join(ch if ch.isalnum() or ch in "-_" else "_" for ch in suite_id).replace("-", "_")
-    path = FIXTURES_DIR / f"{safe}.json"
-    if not path.is_file():
-        raise ValueError(f"unknown suite: {suite_id}")
-    return SuiteDefinition.model_validate_json(path.read_text())
+def _safe_suite_name(suite_id: str) -> str:
+    return "".join(ch if ch.isalnum() or ch in "-_" else "_" for ch in suite_id).replace("-", "_")
+
+
+def registered_suites_dir(artifacts_dir: Path) -> Path:
+    return artifacts_dir / "suites"
+
+
+def register_suite(suite: SuiteDefinition, artifacts_dir: Path) -> Path:
+    dest = registered_suites_dir(artifacts_dir)
+    dest.mkdir(parents=True, exist_ok=True)
+    path = dest / f"{_safe_suite_name(suite.suite_id)}.json"
+    path.write_text(suite.model_dump_json(indent=2), encoding="utf-8")
+    return path
+
+
+def load_suite(suite_id: str, *, artifacts_dir: Path | None = None) -> SuiteDefinition:
+    name = _safe_suite_name(suite_id)
+    candidates = []
+    if artifacts_dir is not None:
+        candidates.append(registered_suites_dir(artifacts_dir) / f"{name}.json")
+    candidates.append(FIXTURES_DIR / f"{name}.json")
+    for path in candidates:
+        if path.is_file():
+            return SuiteDefinition.model_validate_json(path.read_text(encoding="utf-8"))
+    raise ValueError(f"unknown suite: {suite_id}")
+
+
+def _case_payload(suite: SuiteDefinition, case: SuiteCase) -> str:
+    keys = suite.arg_order or list(case.inputs)
+    missing = [k for k in keys if k not in case.inputs]
+    if missing:
+        raise ValueError(f"case {case.case_id} missing inputs: {', '.join(missing)}")
+    return json.dumps({"fn": suite.fn, "args": [case.inputs[k] for k in keys]})
 
 
 def _suite_script(suite: SuiteDefinition, target: str, warmup: int, repetitions: int) -> str:
@@ -49,11 +79,11 @@ def _suite_script(suite: SuiteDefinition, target: str, warmup: int, repetitions:
     ]
     ordered_cases = list(suite.cases) * (warmup + repetitions)
     for idx, case in enumerate(ordered_cases):
-        payload = json.dumps({"fn": "score", "args": [case.inputs["x"], case.inputs["w"]]})
+        payload = _case_payload(suite, case)
         tag = f"{case.case_id}#{idx}"
         lines.extend(
             [
-                f"payload='{payload}'",
+                f"payload={shlex.quote(payload)}",
                 "start=$(date +%s%N)",
                 f"out=$(printf '%s\\n' \"$payload\" | {run_cmd} 2>case_err.txt)",
                 "rc=$?",
@@ -157,15 +187,18 @@ def execute_suite(
     workspace_manager: WorkspaceManager | None = None,
     experiment_id: str | None = None,
     keep_workspace: Path | None = None,
+    source_dir: Path | None = None,
+    candidate_writer: Callable[..., list[Path]] | None = None,
 ) -> SuiteRun:
-    """Run build + all suite cases in one isolated Docker worker."""
+    """Run build + all suite cases for one selected scope in an isolated Docker worker."""
     cfg = settings or get_settings()
     ws = workspace_manager or WorkspaceManager(cfg)
     sb = sandbox or DockerSandbox(cfg)
     eid = experiment_id or f"compat-{uuid.uuid4().hex[:10]}"
-    workspace = ws.create(eid, target, str(SCORE_REPO))
+    workspace = ws.create(eid, target, str(source_dir or SCORE_REPO))
     try:
-        write_candidate(workspace, target, package, guard_lengths=guard_lengths)
+        writer = candidate_writer or write_candidate
+        writer(workspace, target, package, guard_lengths=guard_lengths, suite=suite)
         build_cmd = _BUILD_COMMANDS[target]
         build_log = ""
         build_time_ms = 0.0
@@ -227,7 +260,7 @@ class CompatibilityRunner:
         self.workspaces = workspace_manager or WorkspaceManager(self.settings)
 
     def run(self, request: RunnerRequest) -> RunnerResponse:
-        suite = load_suite(request.suite_id)
+        suite = request.suite or load_suite(request.suite_id, artifacts_dir=self.settings.artifacts_dir)
         outcome = execute_suite(
             request.target,
             request.package,
