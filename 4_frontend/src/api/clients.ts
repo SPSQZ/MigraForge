@@ -9,9 +9,9 @@ import type {
   TargetsResponse,
 } from "../types";
 
-export const M1_URL = (import.meta.env.VITE_M1_URL || "http://127.0.0.1:8001").replace(/\/$/, "");
-export const M2_URL = (import.meta.env.VITE_M2_URL || "http://127.0.0.1:8002").replace(/\/$/, "");
-export const M3_URL = (import.meta.env.VITE_M3_URL || "http://127.0.0.1:8003").replace(/\/$/, "");
+export const M1_URL = (import.meta.env.VITE_M1_URL || "/api/m1").replace(/\/$/, "");
+export const M2_URL = (import.meta.env.VITE_M2_URL || "/api/m2").replace(/\/$/, "");
+export const M3_URL = (import.meta.env.VITE_M3_URL || "/api/m3").replace(/\/$/, "");
 
 export class ApiError extends Error {
   status: number;
