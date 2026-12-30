@@ -62,7 +62,7 @@ python .\smoke_test_e2e.py --require-docker # verifies live Docker execution as 
    - Click **`Generate Prototype`** for both **Rust** and **Go** → check **Side-by-Side**, **All Files** (`interop_bridge.py`, `Cargo.toml`/`go.mod`), **Unified Patch** (`changes.patch`), and **`Export .zip`**.
    - On **`scores.py (dot-v1)`**, toggle **`Apply length-guard repair`** to compare Attempt 0 (unguarded) vs Attempt 1 (explicit `length_mismatch` guard).
    - Check **`dot-v1` suite cases**, **Stored Runs**, run detail panel, and `.zip` export buttons.
-   - *(Optional)* Click **`Run Docker Suite`** once Docker Desktop and the 3 sandbox images are built.
+   - *(Optional)* Click **`Run Docker Suite`** once Docker Desktop and the 3 sandbox images are built. Docker verification is **feature/function-wise only** (`SuiteDefinition` with `fn`, `arg_order`, `scope_id`, up to 64 cases via `POST /runner/suites` or inline `suite` in `POST /runner/compatibility`) — never a whole-project Docker gate.
 
 ---
 

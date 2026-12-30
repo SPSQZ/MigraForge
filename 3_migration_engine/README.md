@@ -66,6 +66,15 @@ Response:
 
 `guard_lengths: true` applies the bounded repair that turns the unguarded 3/4 result into 4/4. Suite definition: `GET /runner/suites/dot-v1`; read-only expected values live in `fixtures/dot_v1.json` and `fixtures/score_repo/`.
 
+#### Scope-specific suites (feature-wise, never whole-project)
+
+Docker verification targets **one selected function/slice**, not an entire repository. `SuiteDefinition` carries `fn` (candidate driver function name), `arg_order` (which named `case.inputs` keys to pass positionally), `scope_id`, and up to 64 cases; `_suite_script` builds the JSON-lines payload dynamically from those fields. To verify a custom scope:
+
+1. `POST /runner/suites` with a `SuiteDefinition` (persisted read-only under `ARTIFACTS_DIR/suites`, also served by `GET /runner/suites/{suite_id}`), **or** pass it inline as `suite` in `POST /runner/compatibility`.
+2. Call `POST /runner/compatibility` with `suite_id` (or inline `suite`). `execute_suite` accepts `source_dir` and `candidate_writer` for wiring a scope-specific candidate into the same isolated worker.
+
+The built-in `dot-v1` fixture keeps `fn="score"` and `arg_order=["x", "w"]`, so existing M2/M4 requests are unchanged. Lab & Export remains zero-Docker by default (`MOCK_SANDBOX=true`, `smoke_test_e2e.py --no-docker`).
+
 ### Experiments, events, results, export
 
 - `POST /experiments` with `scope_id`, `mapping_ids`, `source` (`"live" | "synthetic"`), `repair_budget`, `timeout_s`, `warmup`, `repetitions` → `{"run_id": "...", "source": "synthetic"}`.

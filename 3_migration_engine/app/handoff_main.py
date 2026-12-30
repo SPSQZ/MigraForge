@@ -37,7 +37,7 @@ from .interoperability import generate_interop
 from .llm.client import LLMClient
 from .sandbox import WorkspaceManager
 from .shared.schemas import ExperimentConfig, FileRole, GeneratedFile, ScopeItem, ScopeKind, TargetSpec
-from .suite_executor import SCORE_REPO, CompatibilityRunner, load_suite
+from .suite_executor import FIXTURES_DIR, SCORE_REPO, CompatibilityRunner, load_suite, register_suite
 
 
 class PrototypeFileInput(BaseModel):
@@ -115,9 +115,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.get("/runner/suites/{suite_id}", response_model=SuiteDefinition)
     def get_suite(suite_id: str) -> SuiteDefinition:
         try:
-            return load_suite(suite_id)
+            return load_suite(suite_id, artifacts_dir=cfg.artifacts_dir)
         except ValueError as exc:
             raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+    @app.post("/runner/suites", response_model=SuiteDefinition, status_code=201)
+    def create_suite(suite: SuiteDefinition) -> SuiteDefinition:
+        if (FIXTURES_DIR / f"{suite.suite_id.replace('-', '_')}.json").is_file():
+            raise HTTPException(status_code=409, detail=f"built-in fixture suite cannot be overridden: {suite.suite_id}")
+        register_suite(suite, cfg.artifacts_dir)
+        return suite
 
     @app.post("/runner/compatibility", response_model=RunnerResponse)
     def run_compatibility(request: RunnerRequest) -> RunnerResponse:
