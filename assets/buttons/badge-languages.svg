@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="176" height="30" viewBox="0 0 176 30" role="img" aria-label="Languages: 8 Supported">
+  <defs>
+    <linearGradient id="l" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#475569"/><stop offset="100%" stop-color="#1e293b"/></linearGradient>
+    <linearGradient id="r" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0284c7"/></linearGradient>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.45"/><stop offset="100%" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
+    <clipPath id="c"><rect x="1" y="1" width="174" height="25" rx="6"/></clipPath>
+  </defs>
+  <rect x="1" y="4" width="174" height="25" rx="6" fill="#0f172a"/>
+  <g clip-path="url(#c)">
+    <rect x="1" y="1" width="82" height="25" fill="url(#l)"/>
+    <rect x="83" y="1" width="92" height="25" fill="url(#r)"/>
+    <rect x="1" y="1" width="174" height="11" fill="url(#g)"/>
+  </g>
+  <rect x="1" y="1" width="174" height="25" rx="6" fill="none" stroke="#ffffff" stroke-opacity="0.32" stroke-width="1"/>
+  <text x="42" y="17.5" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#f1f5f9">Languages</text>
+  <text x="129" y="17.5" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#ffffff">8+ Supported</text>
+</svg>
