@@ -108,7 +108,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.engine = engine
     app.state.runner = runner
 
-    @app.get("/health")
+    @app.api_route("/", methods=["GET", "HEAD"])
+    def root() -> dict[str, str]:
+        return {"status": "ok", "member": "M3", "docs": "/docs"}
+
+    @app.api_route("/health", methods=["GET", "HEAD"])
     def health() -> dict[str, str]:
         return {"status": "ok", "member": "M3", "sandbox_backend": cfg.sandbox_backend}
 
